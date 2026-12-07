@@ -1,4 +1,4 @@
-<p>nomad is an HTTP/1.1 server built from scratch in C. Without using any external HTTP libraries, it handles TCP connections, parses raw HTTP requests, and serves responses using the <a href="https://learn.microsoft.com/en-us/windows/win32/api/winsock2/">Winsock2 API</a> and <a href="https://learn.microsoft.com/en-us/windows/win32/fileio/i-o-completion-ports">IOCP</a> for non-blocking I/O operations.</p>
+<p>nomad is an HTTP/1.1 server built from scratch in C. Without using any external HTTP libraries, it handles TCP connections, parses raw HTTP requests, and serves responses using the <a href="https://learn.microsoft.com/en-us/windows/win32/api/winsock2/">Winsock2 API</a> and <a href="https://learn.microsoft.com/en-us/windows/win32/fileio/i-o-completion-ports">IOCP</a> for asynchronous I/O operations.</p>
 
 ## Building and Running
 
