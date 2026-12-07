@@ -25,15 +25,13 @@ The server will start on `localhost:3000` by default (port can be changed in [th
 ## Future Goals
 - [X] Multi-threaded, non-blocking server (IOCP)
 - [X] Static file caching
-- [ ] Dynamic content generation (_this will take a long time..._)
 
 ## Note
 This is basically a static file web server, it serves only two pages:
 - ``index.html`` - if the incoming request is to the ``/`` path.
 - ``404.html`` - if the incoming request is to any other path.<br>
 
-<p>Once dynamic content generation is implemented, the ability to execute external programs or scripts will become available.</p>
-
 Lastly, there are other concurrency models (old versions) of this HTTP Server stored in other branches:
 - [Single-threaded (blocking)](https://github.com/maklean/nomad/tree/single-threaded)
 - [Thread-per-connection (multithreaded + blocking)](https://github.com/maklean/nomad/tree/thread-per-connection)
+- [I/O Completion Ports (with no static file caching)](https://github.com/maklean/nomad/tree/iocp-no-cache)
