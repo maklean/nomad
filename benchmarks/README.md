@@ -16,7 +16,6 @@ This covers the benchmarks between three of nomad's concurrency models:
     - RAM: 16 GB DDR3
 - I ran the load tests across all three models twice. The tables show the average of both runs.
 - I used Claude to create every summary table here from k6's output on both test runs.
-- As the following results will show, 500 concurrent connections seems to be an extremely cursed number.
 
 ### Average Response Time
 
@@ -44,7 +43,7 @@ Time from sending a request to receiving a response (`http_req_duration`).
 | 500 | 6.66 ms | 2.12 ms | 17.30 ms |
 | 1,000 | 10.70 ms | 14.41 ms | 3.46 ms |
 
-> I can't figure out why IOCP + cache has horrible p99 response times at 500 concurrent users specifically. It happened in both test runs (test 1: `19.61 ms`, test 2: `14.99 ms`), yet the same build was fine at 1,000 concurrent users (test 1: `1.99 ms`, test 2: `4.93 ms`). IOCP's `14.41ms` at 1,000 concurrent users is from a single bad run (test 1: `2.33 ms`, test 2: `26.49 ms`).
+> At 500+ concurrent connections, p99 starts spiking across different runs in both IOCP builds, not sure what's causing this exactly yet...
 
 ### Throughput (req/s)
 
