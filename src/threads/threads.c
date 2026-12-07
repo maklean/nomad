@@ -96,7 +96,7 @@ DWORD WINAPI WorkerThread(LPVOID param) {
                 memcpy(request_buffer, client_ctx->buffer, bytes);
                 request_buffer[bytes] = '\0';
 
-                if(SendDataToClient(client_socket, request_buffer, ctx) != 0) {
+                if(SendDataToClient(client_socket, request_buffer) != 0) {
                     printf("Failed to send data to client.\n");
 
                     closesocket(client_socket);

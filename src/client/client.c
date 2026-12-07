@@ -125,7 +125,7 @@ int ReceiveDataFromClient(SOCKET client) {
     return 0;
 }
 
-int SendDataToClient(SOCKET client, char *request_buffer, ServerContext *ctx) {
+int SendDataToClient(SOCKET client, char *request_buffer) {
     ClientContext *send_ctx = malloc(sizeof(ClientContext));
     if(!send_ctx) {
         printf("Failed to allocate memory for a client's send context.\n");
@@ -151,42 +151,49 @@ int SendDataToClient(SOCKET client, char *request_buffer, ServerContext *ctx) {
         file_name = "404.html";
     }
 
-    CachedFile *file = GetCachedFile(file_name, ctx->cache);
-    if(!file) {
-        printf("Failed to get cached file for request.\n");
+    char file_dir[256] = "pages/";
+    strcat(file_dir, file_name);
+
+    char *file_content = GetFileContent(file_dir);
+    if(!file_content) {
+        printf("Failed to get file for request.\n");
         free(send_ctx);
         free(request_buffer);
         FreeHTTPRequest(req);
 
         return -1;
     }
+
+    int file_length = strlen(file_content);
 
     char response_status[CLIENT_RESPONSE_STATUS_BUFFER];
 
     if(strcmp(req->status->route, "/") == 0) {
-        snprintf(response_status, CLIENT_RESPONSE_STATUS_BUFFER, "HTTP/1.1 200 OK\r\nContent-Length: %d\r\nContent-Type: text/html\r\nConnection: close\r\n\r\n", file->length);
+        snprintf(response_status, CLIENT_RESPONSE_STATUS_BUFFER, "HTTP/1.1 200 OK\r\nContent-Length: %d\r\nContent-Type: text/html\r\nConnection: close\r\n\r\n", file_length);
     } else {
-        snprintf(response_status, CLIENT_RESPONSE_STATUS_BUFFER, "HTTP/1.1 404 Not Found\r\nContent-Length: %d\r\nContent-Type: text/html\r\nConnection: close\r\n\r\n", file->length);
+        snprintf(response_status, CLIENT_RESPONSE_STATUS_BUFFER, "HTTP/1.1 404 Not Found\r\nContent-Length: %d\r\nContent-Type: text/html\r\nConnection: close\r\n\r\n", file_length);
     }
 
-    int response_size = strlen(response_status) + file->length + 1;
+    int response_size = strlen(response_status) + file_length + 1;
     char *response = malloc(response_size);
     if(!response) {
         printf("Failed to allocate memory for response.\n");
         free(send_ctx);
+        free(file_content);
         free(request_buffer);
         FreeHTTPRequest(req);
 
         return -1;
     }
 
-    snprintf(response, response_size, "%s%s", response_status, file->content);
+    snprintf(response, response_size, "%s%s", response_status, file_content);
 
     send_ctx->buffer_len = response_size - 1; // -1 to ignore the null terminator
     send_ctx->buffer = malloc(response_size);
     if(!send_ctx->buffer) {
         printf("Failed to allocate memory for send context buffer.\n");
         free(request_buffer);
+        free(file_content);
         free(send_ctx);
         free(response);
         FreeHTTPRequest(req);
@@ -202,6 +209,7 @@ int SendDataToClient(SOCKET client, char *request_buffer, ServerContext *ctx) {
     memcpy(send_ctx->buffer, response, response_size);
 
     free(response);
+    free(file_content);
 
     send_ctx->wsa_buffer.buf = send_ctx->buffer;
     send_ctx->wsa_buffer.len = send_ctx->buffer_len;
