@@ -1,5 +1,5 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -g
+CFLAGS = -Wall -Wextra -std=c11 -O2
 LDFLAGS = -lws2_32
 
 # Directories

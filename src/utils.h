@@ -2,7 +2,7 @@
 #define UTILS_H
 
 // Number of worker threads created. N*2 connections are sent on startup to ready-up these threads.
-#define NUM_WORKER_THREADS 5
+#define NUM_WORKER_THREADS 4
 
 // The port the server socket will be bound to.
 #define SERVER_SOCKET_PORT 3000
