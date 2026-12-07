@@ -44,6 +44,7 @@ ClientContext *AcceptNewClient(ServerContext *ctx) {
         printf("Failed to bind client socket to IOCP with an error code of: %lu\n", GetLastError());
         
         closesocket(client_socket);
+        free(client_ctx->buffer);
         free(client_ctx);
 
         return NULL;
@@ -65,6 +66,7 @@ ClientContext *AcceptNewClient(ServerContext *ctx) {
             printf("AcceptEx failed with an error code of: %d\n", err);
 
             closesocket(client_socket);
+            free(client_ctx->buffer);
             free(client_ctx);
 
             return NULL;
@@ -162,9 +164,9 @@ int SendDataToClient(SOCKET client, char *request_buffer, ServerContext *ctx) {
     char response_status[CLIENT_RESPONSE_STATUS_BUFFER];
 
     if(strcmp(req->status->route, "/") == 0) {
-        snprintf(response_status, CLIENT_RESPONSE_STATUS_BUFFER, "HTTP/1.1 200 OK\r\nContent-Length: %d\r\nContent-Type: text/html\r\n\r\n", file->length);
+        snprintf(response_status, CLIENT_RESPONSE_STATUS_BUFFER, "HTTP/1.1 200 OK\r\nContent-Length: %d\r\nContent-Type: text/html\r\nConnection: close\r\n\r\n", file->length);
     } else {
-        snprintf(response_status, CLIENT_RESPONSE_STATUS_BUFFER, "HTTP/1.1 404 Not Found\r\nContent-Length: %d\r\nContent-Type: text/html\r\n\r\n", file->length);
+        snprintf(response_status, CLIENT_RESPONSE_STATUS_BUFFER, "HTTP/1.1 404 Not Found\r\nContent-Length: %d\r\nContent-Type: text/html\r\nConnection: close\r\n\r\n", file->length);
     }
 
     int response_size = strlen(response_status) + file->length + 1;

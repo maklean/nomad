@@ -44,6 +44,12 @@ HTTPRequest *ParseHTTPRequest(char *request_buffer) {
 
     // parsing status line
     while(status == PARSING_STATUS_LINE) {
+        if(!line) {
+            free(tmp_body);
+            FreeHTTPRequest(request);
+            return NULL;
+        }
+
         char *tmp = DuplicateCRLFString(line);
         if(!tmp) {
             free(tmp_body);
@@ -116,6 +122,10 @@ HTTPRequest *ParseHTTPRequest(char *request_buffer) {
         body_start += 4; // skip past the "\r\n\r\n"
     }
 
+    int available = body_start ? (int)strlen(body_start) : 0;
+    if (content_length < 0) content_length = 0;
+    if (content_length > available) content_length = available;
+
     request->body = malloc(content_length + 1);
     if (!request->body) {
         free(tmp_body);
@@ -124,7 +134,9 @@ HTTPRequest *ParseHTTPRequest(char *request_buffer) {
         return NULL;
     }
 
-    memcpy(request->body, body_start, content_length);
+    if (content_length > 0) {
+        memcpy(request->body, body_start, content_length);
+    }
     request->body[content_length] = '\0';
 
     // printf("\n=== BODY ===\n%s", request->body);
@@ -139,6 +151,8 @@ static HTTPStatus *ParseHTTPStatus(char *status_line) {
         printf("Failed to allocate memory for an HTTPStatus struct.");
         return NULL;
     }
+
+    ZeroMemory(status, sizeof(HTTPStatus));
 
     char *status_i = strtok(status_line, " ");
 
@@ -158,6 +172,11 @@ static HTTPStatus *ParseHTTPStatus(char *status_line) {
 
         i++;
         status_i = strtok(NULL, " ");
+    }
+
+    if(i < 3) {
+        free(status);
+        return NULL;
     }
 
     return status;

@@ -41,18 +41,28 @@ DWORD WINAPI WorkerThread(LPVOID param) {
             break;
         }
 
-        if(!ok) {
-            printf("GetQueuedCompletionStatus() failed with an error code of: %lu\n", GetLastError());
-            continue;
-        }
-
         ClientContext *client_ctx = CONTAINING_RECORD(ov, ClientContext, ov);
         SOCKET client_socket = client_ctx->socket;
+
+        if(!ok) {
+            printf("GetQueuedCompletionStatus() failed with an error code of: %lu\n", GetLastError());
+
+            if(client_ctx->operation == OP_ACCEPT) {
+                AcceptNewClient(ctx);
+            }
+
+            closesocket(client_socket);
+            FreeClientContext(client_ctx);
+
+            continue;
+        }
 
         switch(client_ctx->operation) {
             case OP_ACCEPT:
                 if(ReceiveDataFromClient(client_socket) != 0) {
                     printf("Failed to receive data from client socket.\n");
+
+                    AcceptNewClient(ctx);
 
                     closesocket(client_socket);
                     FreeClientContext(client_ctx);
@@ -74,11 +84,17 @@ DWORD WINAPI WorkerThread(LPVOID param) {
                     break;
                 }
 
-                char *request_buffer = malloc(client_ctx->buffer_len);
+                char *request_buffer = malloc(bytes + 1);
                 if(!request_buffer) {
                     printf("Failed to allocate memory for receive buffer from client.");
+
+                    closesocket(client_socket);
+                    FreeClientContext(client_ctx);
+
+                    break;
                 }
-                strcpy(request_buffer, client_ctx->buffer);
+                memcpy(request_buffer, client_ctx->buffer, bytes);
+                request_buffer[bytes] = '\0';
 
                 if(SendDataToClient(client_socket, request_buffer, ctx) != 0) {
                     printf("Failed to send data to client.\n");
