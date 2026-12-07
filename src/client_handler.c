@@ -74,7 +74,7 @@ void* handle_connection(void* args) {
     struct handle_connection_args* sargs = (struct handle_connection_args*)args;
 
     int id = sargs->id;
-    printf("\n\nHandling new client connection (ID: %d)...", id);
+    //printf("\n\nHandling new client connection (ID: %d)...", id);
 
     int error;
     SOCKET* client_socket_ptr = sargs->client_socket_ptr;
@@ -105,7 +105,7 @@ void* handle_connection(void* args) {
         printf("\nFailed to serve page (ID: %d)", id);
     }
 
-    printf("\n\nClosing client connection (ID: %d)...", id);
+    //printf("\n\nClosing client connection (ID: %d)...", id);
 
     closesocket(client_socket);
     free(client_socket_ptr);
