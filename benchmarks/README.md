@@ -11,8 +11,8 @@ This covers the benchmarks between three of nomad's concurrency models:
     15s with a graceful stop of 5s for any in-flight requests (the pause between levels is at the very least the graceful
     stop to prevent overlapping levels).
 - My (crappy) machine specs are:
-    - CPU: i7-4770 3.40GHz
-    - GPU: GTX 960 4GB
+    - CPU: i7-4770 3.40 GHz
+    - GPU: GTX 960 4 GB
     - RAM: 16 GB DDR3
 - I ran the load tests across all three models twice. The tables show the average of both runs.
 - I used Claude to create every summary table here from k6's output on both test runs.
