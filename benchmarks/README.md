@@ -63,6 +63,6 @@ The number of requests per second.
 
 ### Summary
 
-- **IOCP (no cache) vs. thread-per-connection (no cache):** **~40%** lower average response time from 10 to 500 concurrent connections.
-- **In-memory file caching:** adding a file cache to IOCP lowered average response time by **~30%** (except at 500 connections for some reason, see comment above)
+- **IOCP (no cache) vs. thread-per-connection (no cache):** **~40%** lower average response time from 1 to 1000 concurrent connections.
+- **In-memory file caching:** adding a file cache to IOCP lowered average response time by **~30%**.
 - **Combined (IOCP + cache vs thread-per-connection):** IOCP + caching has **~60%** lower average response time than thread-per-connection.
